@@ -1,12 +1,19 @@
+﻿# Dependencies
 node_modules/
 **/node_modules/
+
+# Build outputs
 dist/
 **/dist/
 build/
 **/build/
+
+# Environment files
 .env
 .env.*
 !.env.example
+
+# Logs
 *.log
 logs/
 **/logs/
@@ -14,6 +21,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# Cache / temp
 .cache/
 **/.cache/
 .vite/
@@ -25,8 +34,12 @@ coverage/
 **/coverage/
 *.tmp
 *.temp
+
+# OS files
 Thumbs.db
 .DS_Store
+
+# Archives and large binary assets
 *.zip
 *.tar
 *.tar.gz
@@ -42,9 +55,11 @@ Thumbs.db
 *.psd
 *.ai
 *.sketch
+
+# Runtime uploads
 server/uploads/
 **/uploads/
-任务提示词.md
-**/任务提示词.md
+
+# Local task prompt files
 任务提示词.md
 **/任务提示词.md
