@@ -41,3 +41,7 @@ export function createExchange(myItemId, targetItemId) {
 export function getMyExchanges(userId) {
   return api.get('/exchanges/my', { params: { userId } }).then(res => res.data)
 }
+
+export function submitReview(exchangeId, userId, rating, comment) {
+  return api.post(`/exchanges/${exchangeId}/review`, { userId, rating, comment }).then(res => res.data)
+}

@@ -265,7 +265,9 @@ app.post('/api/exchanges', (req, res) => {
     item1Owner: myItem.ownerId,
     item2Owner: targetItem.ownerId,
     status: 'completed',
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    item1Review: null,
+    item2Review: null
   };
 
   exchanges.push(newExchange);
@@ -301,15 +303,74 @@ app.get('/api/exchanges/my', (req, res) => {
       const item1 = items.find(i => i.id === e.item1Id);
       const item2 = items.find(i => i.id === e.item2Id);
       const isItem1Owner = e.item1Owner === userId;
+      const myReview = isItem1Owner ? e.item1Review : e.item2Review;
+      const otherReview = isItem1Owner ? e.item2Review : e.item1Review;
       return {
         ...e,
         myItem: isItem1Owner ? item1 : item2,
         otherItem: isItem1Owner ? item2 : item1,
-        otherContact: isItem1Owner ? e.item2Contact : e.item1Contact
+        otherContact: isItem1Owner ? e.item2Contact : e.item1Contact,
+        myReviewed: myReview !== null,
+        myReview: myReview,
+        otherReview: otherReview
       };
     });
 
   res.json(myExchanges);
+});
+
+app.post('/api/exchanges/:id/review', (req, res) => {
+  const { id } = req.params;
+  const { userId, rating, comment } = req.body;
+
+  if (!userId) {
+    return res.status(400).json({ error: '缺少用户ID' });
+  }
+
+  if (!rating || rating < 1 || rating > 5) {
+    return res.status(400).json({ error: '请选择1-5星评分' });
+  }
+
+  const exchanges = readExchanges();
+  const exchangeIndex = exchanges.findIndex(e => e.id === id);
+
+  if (exchangeIndex === -1) {
+    return res.status(404).json({ error: '交换记录不存在' });
+  }
+
+  const exchange = exchanges[exchangeIndex];
+
+  if (exchange.status !== 'completed') {
+    return res.status(400).json({ error: '交换未完成，无法评价' });
+  }
+
+  const isItem1Owner = exchange.item1Owner === userId;
+  const isItem2Owner = exchange.item2Owner === userId;
+
+  if (!isItem1Owner && !isItem2Owner) {
+    return res.status(403).json({ error: '无权评价此交换' });
+  }
+
+  const existingReview = isItem1Owner ? exchange.item1Review : exchange.item2Review;
+  if (existingReview) {
+    return res.status(400).json({ error: '您已评价过此次交换' });
+  }
+
+  const review = {
+    rating: Number(rating),
+    comment: comment || '',
+    createdAt: new Date().toISOString()
+  };
+
+  if (isItem1Owner) {
+    exchanges[exchangeIndex].item1Review = review;
+  } else {
+    exchanges[exchangeIndex].item2Review = review;
+  }
+
+  writeExchanges(exchanges);
+
+  res.json({ message: '评价成功', review });
 });
 
 app.delete('/api/items/:id', (req, res) => {
